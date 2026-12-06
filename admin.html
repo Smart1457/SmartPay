@@ -32,6 +32,92 @@
       display: flex;
     }
 
+    /* Admin Login Screen */
+    .admin-login-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--light-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .admin-login-box {
+      width: 100%;
+      max-width: 390px;
+      background-color: var(--black);
+      color: #FFFFFF;
+      border: 2px solid var(--neon-green);
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .admin-login-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #27332D;
+    }
+
+    .admin-login-head h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .admin-login-head h2 span {
+      color: var(--neon-green);
+    }
+
+    .admin-login-head small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--bright-yellow);
+    }
+
+    .admin-login-box label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #E2E8F0;
+      margin-bottom: 6px;
+    }
+
+    .admin-login-box input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #334155;
+      background: #FFFFFF;
+      color: var(--text-dark);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .btn-admin-login {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(135deg, var(--neon-green), var(--bright-yellow));
+      color: var(--black);
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .admin-login-error {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #F87171;
+      min-height: 18px;
+    }
+
     /* Left Sidebar Menu */
     .sidebar {
       width: 255px;
@@ -316,8 +402,40 @@
 </head>
 <body>
 
+  <!-- Admin Login Screen -->
+  <div id="adminLoginScreen" class="admin-login-overlay">
+    <form id="adminLoginForm" class="admin-login-box">
+      <div class="admin-login-head">
+        <svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="spAdminLoginGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4ADE80"/>
+              <stop offset="100%" stop-color="#FACC15"/>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="14" fill="#141B17"/>
+          <rect x="1.5" y="1.5" width="45" height="45" rx="12.5" stroke="url(#spAdminLoginGrad)" stroke-width="2.5"/>
+          <path d="M26.5 11L15 26H24L21.5 37L33 22H24L26.5 11Z" fill="url(#spAdminLoginGrad)"/>
+        </svg>
+        <div>
+          <h2>Smart <span>Pay</span></h2>
+          <small>Admin Login Required</small>
+        </div>
+      </div>
+
+      <label for="adminLoginId">Admin ID</label>
+      <input type="text" id="adminLoginId" placeholder="Enter Admin ID" required />
+
+      <label for="adminLoginPassword">Password</label>
+      <input type="password" id="adminLoginPassword" placeholder="Enter Password" required />
+
+      <button type="submit" class="btn-admin-login">Login to Admin Panel</button>
+      <div id="adminLoginError" class="admin-login-error"></div>
+    </form>
+  </div>
+
   <!-- Left Side Menu -->
-  <aside class="sidebar">
+  <aside class="sidebar" id="adminSidebar" style="display:none;">
     <div class="brand">
       <svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -344,7 +462,7 @@
   </aside>
 
   <!-- Main Content -->
-  <main class="admin-main">
+  <main class="admin-main" id="adminMainContent" style="display:none;">
 
     <!-- ================= 1. HOME SECTION ================= -->
     <section id="sec-home" class="admin-section active">
@@ -560,10 +678,15 @@
   <div id="adminToast" class="toast"></div>
 
   <script>
+    const ADMIN_AUTH_ID = "SmartBOSS";
+    const ADMIN_AUTH_PASS = "Smart@BOSS";
+
     const STORAGE_KEY = "SMARTPAY_APP_DB_V2";
     const FIREBASE_DB_URL = "https://smartpay-44ebc-default-rtdb.firebaseio.com";
     const FIREBASE_NODE_URL = `${FIREBASE_DB_URL}/smartpay_db.json`;
     const USDT_INR_RATE = 88.50;
+
+    let isAdminAuthenticated = false;
 
     const DEFAULT_ADMIN_DB = {
       isLoggedIn: false,
@@ -595,6 +718,30 @@
       bank: "",
       query: ""
     };
+
+    function unlockAdminPanel() {
+      isAdminAuthenticated = true;
+      document.getElementById("adminLoginScreen").style.display = "none";
+      document.getElementById("adminSidebar").style.display = "flex";
+      document.getElementById("adminMainContent").style.display = "block";
+      renderAdmin();
+      syncAdminFromFirebase();
+    }
+
+    document.getElementById("adminLoginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const enteredId = document.getElementById("adminLoginId").value.trim();
+      const enteredPass = document.getElementById("adminLoginPassword").value;
+      const errEl = document.getElementById("adminLoginError");
+
+      if (enteredId === ADMIN_AUTH_ID && enteredPass === ADMIN_AUTH_PASS) {
+        errEl.textContent = "";
+        this.reset();
+        unlockAdminPanel();
+      } else {
+        errEl.textContent = "Invalid Admin ID or Password!";
+      }
+    });
 
     function normalizeAdminDB(parsed) {
       const base = JSON.parse(JSON.stringify(DEFAULT_ADMIN_DB));
@@ -643,6 +790,7 @@
     }
 
     async function syncAdminFromFirebase() {
+      if (!isAdminAuthenticated) return;
       try {
         const res = await fetch(`${FIREBASE_NODE_URL}?t=${Date.now()}`, {
           method: "GET",
@@ -678,6 +826,7 @@
     }
 
     function switchAdminTab(tabName) {
+      if (!isAdminAuthenticated) return;
       document.querySelectorAll(".side-btn").forEach((b) => b.classList.remove("active"));
       document.querySelectorAll(".admin-section").forEach((s) => s.classList.remove("active"));
 
@@ -710,6 +859,7 @@
     }
 
     function renderAdmin() {
+      if (!isAdminAuthenticated) return;
       const db = getDB();
       if (!db) return;
 
@@ -957,9 +1107,9 @@
       showAdminToast("Reply sent & Query Resolved!");
     }
 
-    window.addEventListener("storage", renderAdmin);
-    renderAdmin();
-    syncAdminFromFirebase();
+    window.addEventListener("storage", function () {
+      if (isAdminAuthenticated) renderAdmin();
+    });
   </script>
 </body>
 </html>
