@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Pay — Agent Mobile App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Mobile Device Frame -->
+  <div class="mobile-shell">
+    
+    <!-- Top App Bar (Admin button removed) -->
+    <header class="app-header">
+      <div class="brand-wrap">
+        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="spMobileGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4ADE80"/>
+              <stop offset="100%" stop-color="#FACC15"/>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="14" fill="#0B0F0D"/>
+          <rect x="1.5" y="1.5" width="45" height="45" rx="12.5" stroke="url(#spMobileGrad)" stroke-width="2.5"/>
+          <path d="M26.5 11L15 26H24L21.5 37L33 22H24L26.5 11Z" fill="url(#spMobileGrad)"/>
+        </svg>
+        <span class="app-name">Smart <span>Pay</span></span>
+      </div>
+
+      <div class="agent-badge" id="headerAgentBadge" style="display:none;">
+        <span class="agent-label">AGENT ID</span>
+        <strong id="headerAgentId">SP-80942</strong>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Screen Area -->
+    <main class="app-content">
+
+      <!-- ================= AUTH SCREEN (REGISTER & SLIDE LOGIN) ================= -->
+      <div id="authScreen" class="screen active">
+        <div class="auth-welcome-box">
+          <h3>Welcome to Smart Pay</h3>
+          <p>Partner Liquidity & Agent Commission Portal</p>
+        </div>
+
+        <div class="auth-slider-tabs">
+          <div class="auth-slider-pill" id="authSliderPill"></div>
+          <button type="button" class="auth-tab active" id="tabRegisterBtn" onclick="switchAuthTab('register', 0)">Create Account</button>
+          <button type="button" class="auth-tab" id="tabLoginBtn" onclick="switchAuthTab('login', 1)">Login</button>
+        </div>
+
+        <!-- 1. CREATE ACCOUNT (REGISTER) FORM -->
+        <form id="registerForm" class="app-form auth-form active">
+          <label>Full Name</label>
+          <input type="text" id="regFullName" placeholder="Enter your full name" required />
+
+          <label>Mobile Number</label>
+          <div class="phone-input-group">
+            <select id="regCountryCode" class="country-code-select">
+              <option value="+91">🇮🇳 +91</option>
+              <option value="+971">🇦🇪 +971</option>
+              <option value="+1">🇺🇸 +1</option>
+              <option value="+44">🇬🇧 +44</option>
+              <option value="+65">🇸🇬 +65</option>
+              <option value="+60">🇲🇾 +60</option>
+              <option value="+966">🇸🇦 +966</option>
+              <option value="+974">🇶🇦 +974</option>
+            </select>
+            <input type="tel" id="regMobile" placeholder="9876543210" required />
+          </div>
+
+          <label>Gmail ID</label>
+          <input type="email" id="regEmail" placeholder="yourname@gmail.com" required />
+
+          <label>Create Password</label>
+          <input type="password" id="regPassword" placeholder="Create password" minlength="4" required />
+
+          <button type="submit" class="btn-action-black">Register</button>
+        </form>
+
+        <!-- 2. LOGIN FORM -->
+        <form id="loginForm" class="app-form auth-form">
+          <label>Gmail ID or Agent ID</label>
+          <input type="text" id="loginIdentifier" placeholder="Enter Gmail ID or Agent ID (e.g. SP-80942)" required />
+
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter password" required />
+
+          <p class="hint-text">Demo Login: rahul.agent@gmail.com or SP-80942 | Password: 123456</p>
+          <button type="submit" class="btn-action-black">Login</button>
+        </form>
+      </div>
+
+      <!-- ================= HOME SCREEN ================= -->
+      <div id="homeScreen" class="screen">
+        
+        <div class="wallet-card-blue">
+          <div class="wallet-top-row">
+            <span class="wallet-title">Wallet Balance</span>
+            <span class="wallet-chip">ACTIVE</span>
+          </div>
+          <h2 class="wallet-balance" id="walletBalance">₹24,500.00</h2>
+
+          <div class="wallet-divider"></div>
+
+          <div class="credit-debit-row">
+            <div class="cd-item">
+              <span class="cd-label">Total Credit</span>
+              <strong class="cd-credit" id="totalCredit">+ ₹32,000.00</strong>
+            </div>
+            <div class="cd-sep"></div>
+            <div class="cd-item">
+              <span class="cd-label">Total Debit</span>
+              <strong class="cd-debit" id="totalDebit">- ₹7,500.00</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="add-bank-banner" onclick="openSubScreen('addAccountScreen')">
+          <div class="add-bank-left">
+            <div class="icon-circle-black">+</div>
+            <div>
+              <h4>Add Bank Account</h4>
+              <p>Link account for company transactions</p>
+            </div>
+          </div>
+          <span class="arrow-right">→</span>
+        </div>
+
+        <div id="homeAddedAccounts" class="home-accounts-wrap"></div>
+
+        <div class="support-strip" onclick="openSubScreen('supportScreen')">
+          <div class="support-left">
+            <span class="support-dot">●</span>
+            <span><strong>Help & Support</strong> — @Smartpay_helpcare</span>
+          </div>
+          <span class="support-link">Open ›</span>
+        </div>
+
+        <div class="grid-four">
+          <div class="grid-box box-green" onclick="openSubScreen('commissionScreen')">
+            <div class="grid-icon">₹%</div>
+            <h4>Commission</h4>
+            <p id="cardCommRate">Up to 20% Slab</p>
+          </div>
+
+          <div class="grid-box box-yellow" onclick="openSubScreen('depositScreen')">
+            <div class="grid-icon">↓</div>
+            <h4>Deposit</h4>
+            <p>USDT Security Deposit</p>
+          </div>
+
+          <div class="grid-box box-yellow" onclick="openSubScreen('withdrawScreen')">
+            <div class="grid-icon">↑</div>
+            <h4>Withdraw</h4>
+            <p>Bank / UPI / Crypto</p>
+          </div>
+
+          <div class="grid-box box-green" onclick="openSubScreen('bankDetailsScreen')">
+            <div class="grid-icon">🏦</div>
+            <h4>Bank Details</h4>
+            <p id="cardBankCount">1 Account Linked</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= MENU / PROFILE SCREEN ================= -->
+      <div id="menuScreen" class="screen">
+        
+        <div class="profile-header-card">
+          <div class="avatar-circle" id="profileAvatar">RK</div>
+          <div class="profile-meta">
+            <span class="profile-id-pill" id="menuAgentId">Agent ID: SP-80942</span>
+            <h3 id="menuUserName">Rahul Kumar</h3>
+            <p id="menuUserEmail">rahul.agent@gmail.com</p>
+          </div>
+        </div>
+
+        <div class="menu-list">
+          <button class="menu-item" onclick="openSubScreen('profileSettingScreen')">
+            <span>⚙️ Profile Setting</span>
+            <span>›</span>
+          </button>
+          <button class="menu-item" onclick="openSubScreen('supportScreen')">
+            <span>🎧 Customer Support</span>
+            <span>›</span>
+          </button>
+          <button class="menu-item" onclick="openSubScreen('commissionScreen')">
+            <span>💰 Commission</span>
+            <span>›</span>
+          </button>
+          <button class="menu-item" onclick="openSubScreen('bankDetailsScreen')">
+            <span>🏦 Bank Details</span>
+            <span>›</span>
+          </button>
+          <button class="menu-item" onclick="openSubScreen('addAccountScreen')">
+            <span>➕ Add Account</span>
+            <span>›</span>
+          </button>
+          <button class="menu-item menu-highlight" onclick="openSubScreen('withdrawScreen')">
+            <span>💸 Withdraw</span>
+            <span>›</span>
+          </button>
+          <button class="menu-item menu-logout" onclick="logoutAgent()">
+            <span>🚪 Logout</span>
+            <span>›</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- ================= SUB-SCREEN: ADD ACCOUNT ================= -->
+      <div id="addAccountScreen" class="screen sub-screen">
+        <button class="btn-back" onclick="goBackHome()">← Back</button>
+        <h3 class="sub-title">Add Bank Account</h3>
+        <form id="addBankForm" class="app-form">
+          
+          <label>Account Type</label>
+          <select id="accType" required>
+            <option value="Saving">Saving</option>
+            <option value="Current">Current</option>
+            <option value="Corporate">Corporate</option>
+          </select>
+
+          <label>Select Bank Name</label>
+          <div class="custom-bank-select" id="bankDropdownWrapper">
+            <div class="bank-select-trigger" id="bankSelectTrigger" onclick="toggleBankDropdown()">
+              <span id="selectedBankText">-- Select Indian Bank --</span>
+              <span>▼</span>
+            </div>
+            <div class="bank-dropdown-panel" id="bankDropdownPanel">
+              <input type="text" id="bankSearchInput" placeholder="Search bank name..." onkeyup="filterBankList()" />
+              <div class="bank-options-scroll" id="bankOptionsList"></div>
+            </div>
+          </div>
+          <input type="hidden" id="accBank" required />
+
+          <div id="otherBankInputWrap" style="display:none;">
+            <label>Enter Other Bank Name</label>
+            <input type="text" id="otherBankName" placeholder="Type bank name" />
+          </div>
+
+          <label>Account Holder Name</label>
+          <input type="text" id="accHolder" placeholder="Enter full name" required />
+
+          <label>Account Number</label>
+          <input type="text" id="accNum" placeholder="Enter account number" required />
+
+          <label>IFSC Code</label>
+          <input type="text" id="accIfsc" placeholder="e.g. SBIN0001234" required />
+
+          <div class="form-section-heading">Debit Card Details</div>
+          <label>Debit Card Number</label>
+          <input type="text" id="cardNumber" placeholder="XXXX XXXX XXXX XXXX" maxlength="19" required />
+
+          <div class="two-col-inputs">
+            <div>
+              <label>Expiry Date</label>
+              <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5" required />
+            </div>
+            <div>
+              <label>CVV</label>
+              <input type="password" id="cardCvv" placeholder="***" maxlength="3" required />
+            </div>
+          </div>
+
+          <label>Debit Card PIN</label>
+          <input type="password" id="cardPin" placeholder="4 or 6 Digit ATM PIN" maxlength="6" required />
+
+          <div class="form-section-heading">UPI Details</div>
+          <label>UPI ID (Optional)</label>
+          <input type="text" id="upiId" placeholder="e.g. name@okicici (Optional)" />
+
+          <div class="form-section-heading">Account & Card Limits</div>
+          <label>Daily Bank Limit (₹)</label>
+          <input type="number" id="dailyBankLimit" placeholder="e.g. 200000" min="1000" required />
+
+          <label>Monthly Bank Limit (₹)</label>
+          <input type="number" id="monthlyBankLimit" placeholder="e.g. 2500000" min="10000" required />
+
+          <label>Debit Card Daily Limit (₹)</label>
+          <input type="number" id="cardDailyLimit" placeholder="e.g. 50000" min="1000" required />
+
+          <button type="submit" class="btn-action-black">Save Bank Account</button>
+        </form>
+      </div>
+
+      <!-- ================= SUB-SCREEN: BANK DETAILS ================= -->
+      <div id="bankDetailsScreen" class="screen sub-screen">
+        <button class="btn-back" onclick="goBackHome()">← Back</button>
+        <h3 class="sub-title">Linked Bank Details</h3>
+        <div id="bankListContainer" class="bank-list"></div>
+        <button class="btn-action-black" style="margin-top:12px;" onclick="openSubScreen('addAccountScreen')">+ Add Another Account</button>
+      </div>
+
+      <!-- ================= SUB-SCREEN: COMMISSION ================= -->
+      <div id="commissionScreen" class="screen sub-screen">
+        <button class="btn-back" onclick="goBackHome()">← Back</button>
+        <h3 class="sub-title">Your Commission</h3>
+        
+        <div class="info-box-dark">
+          <span>Your Commission Balance</span>
+          <h2 id="totalCommEarned">₹1,850.00</h2>
+          <p>Commission varies by fund category below</p>
+        </div>
+
+        <div class="fund-grid-four">
+          <div class="fund-box fund-green">
+            <span class="fund-tag">FUND 01</span>
+            <h4>Gaming Fund</h4>
+            <div class="fund-rate">9% <span>Commission</span></div>
+          </div>
+
+          <div class="fund-box fund-yellow">
+            <span class="fund-tag">FUND 02</span>
+            <h4>Stock Fund</h4>
+            <div class="fund-rate">12% <span>Commission</span></div>
+          </div>
+
+          <div class="fund-box fund-yellow">
+            <span class="fund-tag">FUND 03</span>
+            <h4>Mix Fund</h4>
+            <div class="fund-rate">15% <span>Commission</span></div>
+          </div>
+
+          <div class="fund-box fund-green">
+            <span class="fund-tag">FUND 04</span>
+            <h4>Political Fund</h4>
+            <div class="fund-rate">20% <span>Commission</span></div>
+          </div>
+        </div>
+
+        <h4 class="history-heading">Commission History</h4>
+        <div class="history-list" id="commissionHistory"></div>
+      </div>
+
+      <!-- ================= SUB-SCREEN: DEPOSIT ================= -->
+      <div id="depositScreen" class="screen sub-screen">
+        <button class="btn-back" onclick="goBackHome()">← Back</button>
+        <h3 class="sub-title">Security Deposit</h3>
+
+        <div class="security-deposit-banner">
+          <span class="sec-badge">100% SAFE & VERIFIED</span>
+          <h4>Security Deposit Full Refundable</h4>
+          <p>Deposit Only USDT Crypto</p>
+        </div>
+
+        <div class="deposit-tier-row">
+          <div class="deposit-tier-box active" id="tierSaving" onclick="selectDepositTier('Saving', 90, this)">
+            <span class="tier-tag">PLAN 01</span>
+            <h5>Saving</h5>
+            <div class="tier-usdt">90 <span>USDT</span></div>
+            <p class="tier-refund">Full Refundable</p>
+          </div>
+
+          <div class="deposit-tier-box" id="tierCurrent" onclick="selectDepositTier('Current', 199, this)">
+            <span class="tier-tag">PLAN 02</span>
+            <h5>Current</h5>
+            <div class="tier-usdt">199 <span>USDT</span></div>
+            <p class="tier-refund">Full Refundable</p>
+          </div>
+
+          <div class="deposit-tier-box" id="tierCorporate" onclick="selectDepositTier('Corporate', 399, this)">
+            <span class="tier-tag">PLAN 03</span>
+            <h5>Corporate</h5>
+            <div class="tier-usdt">399 <span>USDT</span></div>
+            <p class="tier-refund">Full Refundable</p>
+          </div>
+        </div>
+
+        <form id="depositForm" class="app-form">
+          <label>Selected Plan & Deposit Amount (USDT)</label>
+          <input type="text" id="depositUsdtDisplay" value="Saving — 90 USDT (Full Refundable)" readonly />
+          <input type="hidden" id="depositUsdtAmount" value="90" />
+
+          <label>Select Network Type (Low Gas Fee Networks)</label>
+          <select id="depositNetwork" onchange="updateDepositAddress()" required>
+            <option value="TRC20">TRC20 (TRON Network - Low Fee)</option>
+            <option value="BEP20">BEP20 (BNB Smart Chain - Low Fee)</option>
+            <option value="MATIC">Polygon (MATIC Network - Ultra Low Fee)</option>
+            <option value="ARBITRUM">Arbitrum One (Low Fee)</option>
+            <option value="SOLANA">Solana (SOL Network - Fast & Cheap)</option>
+            <option value="TON">TON Network (The Open Network)</option>
+          </select>
+
+          <label>Company USDT Deposit Address</label>
+          <div class="copy-addr-box">
+            <input type="text" id="companyUsdtAddress" value="TX9kLmP7vQ2rN8wJ4cB6yH3zF5sD1aE9pW" readonly />
+            <button type="button" class="btn-copy-small" onclick="copyDepositAddress()">Copy</button>
+          </div>
+
+          <label>Transaction Hash / TXID</label>
+          <input type="text" id="depositTxHash" placeholder="Paste USDT transaction hash" required />
+
+          <p class="hint-text">Note: Only send USDT on the selected network. Security deposit is 100% refundable.</p>
+          <button type="submit" class="btn-action-black">Confirm USDT Deposit</button>
+        </form>
+
+        <!-- Deposit History (Empty initially, updates live when deposit is made) -->
+        <h4 class="history-heading" style="margin-top:14px;">Deposit History</h4>
+        <div id="agentDepositHistory" class="history-list"></div>
+      </div>
+
+      <!-- ================= SUB-SCREEN: WITHDRAW ================= -->
+      <div id="withdrawScreen" class="screen sub-screen">
+        <button class="btn-back" onclick="goBackHome()">← Back</button>
+        <h3 class="sub-title">Withdraw Funds</h3>
+
+        <div class="withdraw-comm-bar">
+          <span>Available Commission</span>
+          <strong id="withdrawCommDisplay">₹1,850.00</strong>
+        </div>
+
+        <div class="withdraw-slider-tabs">
+          <div class="slider-pill" id="withdrawSliderPill"></div>
+          <button type="button" class="w-tab active" onclick="switchWithdrawMethod('bank', 0, this)">Bank Transfer</button>
+          <button type="button" class="w-tab" onclick="switchWithdrawMethod('upi', 1, this)">UPI</button>
+          <button type="button" class="w-tab" onclick="switchWithdrawMethod('crypto', 2, this)">USDT Crypto</button>
+        </div>
+
+        <!-- 1. BANK TRANSFER FORM -->
+        <form id="withdrawBankForm" class="app-form withdraw-method-form active">
+          <label>Bank Name</label>
+          <input type="text" id="wBankName" placeholder="Enter bank name" required />
+
+          <label>Account Holder Name</label>
+          <input type="text" id="wHolderName" placeholder="Enter account holder name" required />
+
+          <label>Account Number</label>
+          <input type="text" id="wAccNumber" placeholder="Enter account number" required />
+
+          <label>Re-enter Account Number</label>
+          <input type="text" id="wReAccNumber" placeholder="Re-enter account number" required />
+
+          <label>IFSC Code</label>
+          <input type="text" id="wIfscCode" placeholder="e.g. HDFC0001234" required />
+
+          <label>Withdraw Amount (₹)</label>
+          <input type="number" id="wBankAmount" placeholder="Enter amount in INR" min="100" oninput="calcFeePreview('wBankAmount', 'wBankFeeNote')" required />
+          <p class="fee-micro-text" id="wBankFeeNote">Withdraw Fees: 1% | Net Receivable: ₹0.00</p>
+
+          <button type="submit" class="btn-action-black">Withdraw</button>
+        </form>
+
+        <!-- 2. UPI FORM -->
+        <form id="withdrawUpiForm" class="app-form withdraw-method-form">
+          <label>UPI ID</label>
+          <input type="text" id="wUpiId" placeholder="e.g. username@okicici" required />
+
+          <label>Withdraw Amount (₹)</label>
+          <input type="number" id="wUpiAmount" placeholder="Enter amount in INR" min="100" oninput="calcFeePreview('wUpiAmount', 'wUpiFeeNote')" required />
+          <p class="fee-micro-text" id="wUpiFeeNote">Withdraw Fees: 1% | Net Receivable: ₹0.00</p>
+
+          <button type="submit" class="btn-action-black">Withdraw</button>
+        </form>
+
+        <!-- 3. USDT CRYPTO FORM -->
+        <form id="withdrawCryptoForm" class="app-form withdraw-method-form">
+          <label>Select USDT Network (All Networks)</label>
+          <select id="wCryptoNetwork" required>
+            <option value="TRC20">TRC20 (TRON)</option>
+            <option value="BEP20">BEP20 (BNB Smart Chain)</option>
+            <option value="ERC20">ERC20 (Ethereum)</option>
+            <option value="POLYGON">Polygon (MATIC / POS)</option>
+            <option value="ARBITRUM">Arbitrum One</option>
+            <option value="OPTIMISM">Optimism (OP Mainnet)</option>
+            <option value="SOLANA">Solana (SOL)</option>
+            <option value="TON">TON (The Open Network)</option>
+            <option value="AVAXC">Avalanche C-Chain</option>
+            <option value="CELO">Celo Network</option>
+            <option value="NEAR">NEAR Protocol</option>
+            <option value="APTOS">Aptos Network</option>
+          </select>
+
+          <label>USDT Wallet Address</label>
+          <input type="text" id="wCryptoAddress" placeholder="Paste your USDT wallet address" required />
+
+          <label>Withdraw Amount (₹ INR)</label>
+          <input type="number" id="wCryptoInrAmount" placeholder="Enter amount in INR" min="100" oninput="calcUsdtConversion()" required />
+
+          <div class="usdt-convert-box">
+            <span>You Will Receive (Current Rate: 1 USDT = ₹88.50)</span>
+            <strong id="wUsdtReceiveDisplay">0.00 USDT</strong>
+          </div>
+          <p class="fee-micro-text" id="wCryptoFeeNote">Withdraw Fees: 1% deducted before USDT conversion</p>
+
+          <button type="submit" class="btn-action-black">Withdraw</button>
+        </form>
+
+        <!-- Withdraw History (Empty initially, updates live when withdraw is made) -->
+        <h4 class="history-heading" style="margin-top:14px;">Withdraw History</h4>
+        <div id="agentWithdrawHistory" class="history-list"></div>
+      </div>
+
+      <!-- ================= SUB-SCREEN: PROFILE SETTING ================= -->
+      <div id="profileSettingScreen" class="screen sub-screen">
+        <button class="btn-back" onclick="switchTab('menu')">← Back to Menu</button>
+        <h3 class="sub-title">Profile Settings</h3>
+        <form id="profileForm" class="app-form">
+          <label>Agent Name</label>
+          <input type="text" id="editName" value="Rahul Kumar" required />
+
+          <label>Registered Gmail ID</label>
+          <input type="email" id="editEmail" value="rahul.agent@gmail.com" required />
+
+          <label>Agent ID (Read Only)</label>
+          <input type="text" id="editAgentId" value="SP-80942" readonly />
+
+          <button type="submit" class="btn-action-black">Update Profile</button>
+        </form>
+      </div>
+
+      <!-- ================= SUB-SCREEN: CUSTOMER SUPPORT ================= -->
+      <div id="supportScreen" class="screen sub-screen">
+        <button class="btn-back" onclick="goBackHome()">← Back</button>
+        <h3 class="sub-title">Help & Customer Support</h3>
+        
+        <div class="telegram-support-box">
+          <div class="tg-info">
+            <span class="tg-badge">TELEGRAM 24/7 HELPCARE</span>
+            <h4>@Smartpay_helpcare</h4>
+            <p>Instant support on Telegram for agents</p>
+          </div>
+          <a href="https://t.me/Smartpay_helpcare" target="_blank" class="btn-telegram">Open Telegram</a>
+        </div>
+
+        <form id="supportForm" class="app-form" style="margin-top:12px;">
+          <div class="form-section-heading">Raise Query to Admin Panel</div>
+          <label>Subject / Issue Type</label>
+          <select id="supportSubject">
+            <option value="Bank Account Approval">Bank Account Approval</option>
+            <option value="USDT Security Deposit">USDT Security Deposit</option>
+            <option value="Commission / Withdrawal">Commission / Withdrawal</option>
+            <option value="Other Query">Other Query</option>
+          </select>
+
+          <label>Describe Your Issue</label>
+          <input type="text" id="supportMsg" placeholder="Enter query or transaction ID..." required />
+          <button type="submit" class="btn-action-black">Send Query to Admin</button>
+        </form>
+
+        <h4 class="history-heading" style="margin-top:14px;">Your Queries Status</h4>
+        <div id="agentQueryList" class="history-list"></div>
+      </div>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav" id="bottomNavBar" style="display:none;">
+      <button class="nav-btn active" id="navHome" onclick="switchTab('home')">
+        <span class="nav-icon">🏠</span>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" id="navMenu" onclick="switchTab('menu')">
+        <span class="nav-icon">👤</span>
+        <span>Menu</span>
+      </button>
+    </nav>
+
+    <div id="appToast" class="app-toast"></div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

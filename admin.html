@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Pay — Master Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --black: #0B0F0D;
+      --surface: #141B17;
+      --light-green: #ECFDF5;
+      --light-yellow: #FEFCE8;
+      --neon-green: #4ADE80;
+      --bright-green: #16A34A;
+      --bright-yellow: #FACC15;
+      --text-dark: #0F172A;
+      --text-muted: #64748B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--light-green);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Left Sidebar Menu */
+    .sidebar {
+      width: 255px;
+      background-color: var(--black);
+      color: #FFFFFF;
+      min-height: 100vh;
+      padding: 20px 14px;
+      border-right: 3px solid var(--bright-yellow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 16px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #27332D;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .brand h1 span {
+      color: var(--neon-green);
+    }
+
+    .brand small {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--bright-yellow);
+    }
+
+    .side-btn {
+      width: 100%;
+      background: transparent;
+      color: #E2E8F0;
+      border: 1px solid transparent;
+      padding: 11px 13px;
+      border-radius: 11px;
+      text-align: left;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .side-btn:hover {
+      background-color: var(--surface);
+      color: var(--neon-green);
+    }
+
+    .side-btn.active {
+      background: linear-gradient(135deg, var(--neon-green), var(--bright-yellow));
+      color: var(--black);
+      font-weight: 800;
+    }
+
+    /* Main Content Area */
+    .admin-main {
+      flex: 1;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    .admin-section {
+      display: none;
+    }
+
+    .admin-section.active {
+      display: block;
+    }
+
+    /* Top Search Bar (Present in Every Section) */
+    .search-bar-box {
+      background-color: var(--black);
+      padding: 12px 14px;
+      border-radius: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+      border: 1.5px solid var(--neon-green);
+      flex-wrap: wrap;
+    }
+
+    .search-bar-box input {
+      flex: 1;
+      min-width: 220px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: none;
+      font-size: 0.86rem;
+      background: #FFFFFF;
+      color: var(--text-dark);
+    }
+
+    .btn-search {
+      background: var(--bright-yellow);
+      color: var(--black);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-reset {
+      background: #27332D;
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background-color: var(--black);
+      color: #FFFFFF;
+      border-radius: 15px;
+      padding: 16px;
+      border: 1.5px solid var(--neon-green);
+    }
+
+    .stat-card.yellow-border {
+      border-color: var(--bright-yellow);
+    }
+
+    .stat-card span {
+      font-size: 0.76rem;
+      color: #94A3B8;
+      font-weight: 600;
+    }
+
+    .stat-card h2 {
+      font-size: 1.55rem;
+      margin-top: 5px;
+      color: var(--bright-yellow);
+    }
+
+    /* Section Panels */
+    .panel {
+      background: #FFFFFF;
+      border: 1.5px solid #BBF7D0;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .panel.yellow-bg {
+      background-color: var(--light-yellow);
+      border-color: #FDE047;
+    }
+
+    .panel-head {
+      margin-bottom: 14px;
+    }
+
+    .panel-head h3 {
+      font-size: 1.1rem;
+      color: var(--text-dark);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    th {
+      background-color: var(--black);
+      color: var(--bright-yellow);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .badge-pending { background: #FEF3C7; color: #B45309; }
+    .badge-approved { background: #DCFCE7; color: #15803D; }
+    .badge-rejected { background: #FEE2E2; color: #B91C1C; }
+
+    .btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: 4px;
+    }
+
+    .btn-approve { background: var(--bright-green); color: #FFFFFF; }
+    .btn-reject { background: #DC2626; color: #FFFFFF; }
+    .btn-dark { background: var(--black); color: var(--neon-green); border: 1px solid var(--neon-green); padding: 9px 16px; }
+
+    /* Network Address Grid */
+    .net-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .net-item label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .net-item input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1.5px solid #CBD5E1;
+      font-size: 0.82rem;
+      background: #FFFFFF;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--black);
+      color: var(--bright-yellow);
+      border: 1.5px solid var(--neon-green);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      display: none;
+      z-index: 99;
+    }
+
+    @media (max-width: 780px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        min-height: auto;
+        position: relative;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Left Side Menu -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="spAdminGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4ADE80"/>
+            <stop offset="100%" stop-color="#FACC15"/>
+          </linearGradient>
+        </defs>
+        <rect width="48" height="48" rx="14" fill="#141B17"/>
+        <rect x="1.5" y="1.5" width="45" height="45" rx="12.5" stroke="url(#spAdminGrad)" stroke-width="2.5"/>
+        <path d="M26.5 11L15 26H24L21.5 37L33 22H24L26.5 11Z" fill="url(#spAdminGrad)"/>
+      </svg>
+      <div>
+        <h1>Smart <span>Pay</span></h1>
+        <small>Admin Panel</small>
+      </div>
+    </div>
+
+    <button class="side-btn active" id="btn-home" onclick="switchAdminTab('home')">🏠 Home</button>
+    <button class="side-btn" id="btn-deposit" onclick="switchAdminTab('deposit')">💳 Deposit</button>
+    <button class="side-btn" id="btn-withdraw" onclick="switchAdminTab('withdraw')">💸 Withdraw</button>
+    <button class="side-btn" id="btn-bank" onclick="switchAdminTab('bank')">🏦 Bank Account Verify</button>
+    <button class="side-btn" id="btn-query" onclick="switchAdminTab('query')">📩 Query</button>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+
+    <!-- ================= 1. HOME SECTION ================= -->
+    <section id="sec-home" class="admin-section active">
+      <div class="search-bar-box">
+        <input type="text" id="search-home" placeholder="Search by Agent ID, Mobile Number, or Gmail ID..." />
+        <button class="btn-search" onclick="applySearch('home')">Search</button>
+        <button class="btn-reset" onclick="resetSearch('home')">Reset</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>Total Agents</span>
+          <h2 id="statUsers">1</h2>
+        </div>
+        <div class="stat-card yellow-border">
+          <span>Total Approved Deposit</span>
+          <h2 id="statTotalDeposit">₹0.00</h2>
+        </div>
+        <div class="stat-card">
+          <span>Total Added Accounts</span>
+          <h2 id="statTotalAccounts">1</h2>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Registered Agents Overview</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Agent Unique ID</th>
+                <th>Full Name</th>
+                <th>Mobile Number</th>
+                <th>Gmail ID</th>
+                <th>Password</th>
+                <th>Total Deposit</th>
+                <th>Added Accounts</th>
+              </tr>
+            </thead>
+            <tbody id="adminHomeTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. DEPOSIT SECTION ================= -->
+    <section id="sec-deposit" class="admin-section">
+      <div class="search-bar-box">
+        <input type="text" id="search-deposit" placeholder="Search by Agent ID, Mobile Number, or Gmail ID..." />
+        <button class="btn-search" onclick="applySearch('deposit')">Search</button>
+        <button class="btn-reset" onclick="resetSearch('deposit')">Reset</button>
+      </div>
+
+      <div class="panel yellow-bg">
+        <div class="panel-head">
+          <h3>USDT Deposit Requests</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Agent ID</th>
+                <th>Agent Name</th>
+                <th>Mobile / Gmail</th>
+                <th>Plan</th>
+                <th>Amount (USDT)</th>
+                <th>Network</th>
+                <th>TX Hash</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminDepositsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Manage USDT Deposit Network Addresses</h3>
+        </div>
+        <form id="networkAddressForm">
+          <div class="net-grid">
+            <div class="net-item">
+              <label>TRC20 (TRON Network) Address</label>
+              <input type="text" id="addr_TRC20" required />
+            </div>
+            <div class="net-item">
+              <label>BEP20 (BNB Smart Chain) Address</label>
+              <input type="text" id="addr_BEP20" required />
+            </div>
+            <div class="net-item">
+              <label>Polygon (MATIC) Address</label>
+              <input type="text" id="addr_MATIC" required />
+            </div>
+            <div class="net-item">
+              <label>Arbitrum One Address</label>
+              <input type="text" id="addr_ARBITRUM" required />
+            </div>
+            <div class="net-item">
+              <label>Solana (SOL) Address</label>
+              <input type="text" id="addr_SOLANA" required />
+            </div>
+            <div class="net-item">
+              <label>TON Network Address</label>
+              <input type="text" id="addr_TON" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-dark">Save & Update Network Addresses</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= 3. WITHDRAW SECTION ================= -->
+    <section id="sec-withdraw" class="admin-section">
+      <div class="search-bar-box">
+        <input type="text" id="search-withdraw" placeholder="Search by Agent ID, Mobile Number, or Gmail ID..." />
+        <button class="btn-search" onclick="applySearch('withdraw')">Search</button>
+        <button class="btn-reset" onclick="resetSearch('withdraw')">Reset</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Agent Withdrawal Requests</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Agent ID</th>
+                <th>Agent Name</th>
+                <th>Mobile / Gmail</th>
+                <th>Method</th>
+                <th>Details</th>
+                <th>Gross (INR)</th>
+                <th>Net (1% Fee)</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminWithdrawsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. BANK ACCOUNT VERIFY SECTION ================= -->
+    <section id="sec-bank" class="admin-section">
+      <div class="search-bar-box">
+        <input type="text" id="search-bank" placeholder="Search by Agent ID, Mobile Number, or Gmail ID..." />
+        <button class="btn-search" onclick="applySearch('bank')">Search</button>
+        <button class="btn-reset" onclick="resetSearch('bank')">Reset</button>
+      </div>
+
+      <div class="panel yellow-bg">
+        <div class="panel-head">
+          <h3>Bank Account Verification</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Agent ID</th>
+                <th>Holder & Bank</th>
+                <th>Account & IFSC</th>
+                <th>Card & UPI</th>
+                <th>Limits (Daily / Monthly)</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminBanksTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. QUERY SECTION ================= -->
+    <section id="sec-query" class="admin-section">
+      <div class="search-bar-box">
+        <input type="text" id="search-query" placeholder="Search by Agent ID, Mobile Number, or Gmail ID..." />
+        <button class="btn-search" onclick="applySearch('query')">Search</button>
+        <button class="btn-reset" onclick="resetSearch('query')">Reset</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Agent Support Queries</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Agent ID</th>
+                <th>Agent Name</th>
+                <th>Mobile / Gmail</th>
+                <th>Subject</th>
+                <th>Query Message</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminQueriesTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="adminToast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "SMARTPAY_APP_DB_V2";
+    const USDT_INR_RATE = 88.50;
+
+    let searchFilters = {
+      home: "",
+      deposit: "",
+      withdraw: "",
+      bank: "",
+      query: ""
+    };
+
+    function getDB() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    }
+
+    function setDB(db) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      renderAdmin();
+    }
+
+    function showAdminToast(msg) {
+      const t = document.getElementById("adminToast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => (t.style.display = "none"), 2700);
+    }
+
+    function switchAdminTab(tabName) {
+      document.querySelectorAll(".side-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".admin-section").forEach((s) => s.classList.remove("active"));
+
+      document.getElementById("btn-" + tabName).classList.add("active");
+      document.getElementById("sec-" + tabName).classList.add("active");
+      renderAdmin();
+    }
+
+    function applySearch(section) {
+      const val = document.getElementById("search-" + section).value.trim().toLowerCase();
+      searchFilters[section] = val;
+      renderAdmin();
+    }
+
+    function resetSearch(section) {
+      document.getElementById("search-" + section).value = "";
+      searchFilters[section] = "";
+      renderAdmin();
+    }
+
+    function matchesFilter(filterText, fields) {
+      if (!filterText) return true;
+      return fields.some((f) => String(f || "").toLowerCase().includes(filterText));
+    }
+
+    function badgeClass(status) {
+      if (status === "Approved" || status === "Resolved") return "badge-approved";
+      if (status === "Rejected") return "badge-rejected";
+      return "badge-pending";
+    }
+
+    function renderAdmin() {
+      const db = getDB();
+      if (!db) return;
+
+      const approvedUsdt = db.deposits
+        .filter((d) => d.status === "Approved")
+        .reduce((sum, d) => sum + Number(d.usdt || 0), 0);
+
+      document.getElementById("statUsers").textContent = db.users.length;
+      document.getElementById("statTotalDeposit").textContent = approvedUsdt + " USDT";
+      document.getElementById("statTotalAccounts").textContent = db.banks.length;
+
+      // 1. HOME TABLE (Agents List)
+      const qHome = searchFilters.home;
+      const filteredUsers = db.users.filter((u) =>
+        matchesFilter(qHome, [u.agentId, u.mobile, u.email, u.name])
+      );
+
+      document.getElementById("adminHomeTable").innerHTML = filteredUsers
+        .map((u) => {
+          const userDepUsdt = db.deposits
+            .filter((d) => d.agentId === u.agentId && d.status === "Approved")
+            .reduce((s, d) => s + Number(d.usdt || 0), 0);
+          const userAccCount = db.banks.filter((b) => b.agentId === u.agentId).length;
+          return `
+            <tr>
+              <td><strong>${u.agentId}</strong></td>
+              <td>${u.name}</td>
+              <td>${u.mobile || "N/A"}</td>
+              <td>${u.email}</td>
+              <td><code>${u.password}</code></td>
+              <td><strong>${userDepUsdt} USDT</strong></td>
+              <td><strong>${userAccCount}</strong></td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      // 2. DEPOSIT TABLE
+      const qDep = searchFilters.deposit;
+      const filteredDeposits = db.deposits.filter((d) =>
+        matchesFilter(qDep, [d.agentId, d.mobile, d.email, d.agentName])
+      );
+
+      document.getElementById("adminDepositsTable").innerHTML =
+        filteredDeposits.length === 0
+          ? `<tr><td colspan="9" style="text-align:center; color:#64748B;">No deposit records found.</td></tr>`
+          : filteredDeposits
+              .map((d) => {
+                const realIdx = db.deposits.findIndex((item) => item.id === d.id);
+                return `
+                  <tr>
+                    <td><strong>${d.agentId}</strong></td>
+                    <td>${d.agentName}</td>
+                    <td>${d.mobile || ""}<br><small>${d.email || ""}</small></td>
+                    <td>${d.plan}</td>
+                    <td><strong>${d.usdt} USDT</strong></td>
+                    <td>${d.network}</td>
+                    <td><small>${d.txHash}</small></td>
+                    <td><span class="badge ${badgeClass(d.status)}">${d.status}</span></td>
+                    <td>
+                      ${
+                        d.status === "Pending"
+                          ? `<button class="btn btn-approve" onclick="approveDeposit(${realIdx})">Approve</button>
+                             <button class="btn btn-reject" onclick="rejectDeposit(${realIdx})">Reject</button>`
+                          : `<span>Done</span>`
+                      }
+                    </td>
+                  </tr>
+                `;
+              })
+              .join("");
+
+      // 3. WITHDRAW TABLE
+      const qWith = searchFilters.withdraw;
+      const filteredWithdraws = db.withdrawals.filter((w) =>
+        matchesFilter(qWith, [w.agentId, w.mobile, w.email, w.agentName])
+      );
+
+      document.getElementById("adminWithdrawsTable").innerHTML =
+        filteredWithdraws.length === 0
+          ? `<tr><td colspan="9" style="text-align:center; color:#64748B;">No withdrawal requests found.</td></tr>`
+          : filteredWithdraws
+              .map((w) => {
+                const realIdx = db.withdrawals.findIndex((item) => item.id === w.id);
+                return `
+                  <tr>
+                    <td><strong>${w.agentId}</strong></td>
+                    <td>${w.agentName}</td>
+                    <td>${w.mobile || ""}<br><small>${w.email || ""}</small></td>
+                    <td>${w.method}</td>
+                    <td><small>${w.details}</small></td>
+                    <td>₹${Number(w.amountInr).toLocaleString("en-IN")}</td>
+                    <td><strong>₹${Number(w.netInr).toLocaleString("en-IN")}</strong></td>
+                    <td><span class="badge ${badgeClass(w.status)}">${w.status}</span></td>
+                    <td>
+                      ${
+                        w.status === "Pending"
+                          ? `<button class="btn btn-approve" onclick="approveWithdraw(${realIdx})">Approve</button>
+                             <button class="btn btn-reject" onclick="rejectWithdraw(${realIdx})">Reject</button>`
+                          : `<span>Done</span>`
+                      }
+                    </td>
+                  </tr>
+                `;
+              })
+              .join("");
+
+      // 4. BANK ACCOUNT VERIFY TABLE
+      const qBank = searchFilters.bank;
+      const filteredBanks = db.banks.filter((b) => {
+        const owner = db.users.find((u) => u.agentId === b.agentId) || {};
+        return matchesFilter(qBank, [b.agentId, owner.mobile, owner.email, b.holder]);
+      });
+
+      document.getElementById("adminBanksTable").innerHTML = filteredBanks
+        .map((b) => {
+          const realIdx = db.banks.findIndex((item) => item.id === b.id);
+          return `
+            <tr>
+              <td><strong>${b.agentId}</strong></td>
+              <td><strong>${b.holder}</strong><br><small>${b.bank}</small></td>
+              <td>A/C: ${b.number}<br><small>IFSC: ${b.ifsc}</small></td>
+              <td>${b.cardNumber} (${b.cardExpiry})<br><small>UPI: ${b.upiId || "N/A"}</small></td>
+              <td>₹${Number(b.dailyLimit).toLocaleString("en-IN")} / ₹${Number(b.monthlyLimit).toLocaleString("en-IN")}</td>
+              <td><span class="badge ${badgeClass(b.status)}">${b.status}</span></td>
+              <td>
+                <button class="btn btn-approve" onclick="updateBankStatus(${realIdx}, 'Approved')">Verify & Approve</button>
+                <button class="btn btn-reject" onclick="updateBankStatus(${realIdx}, 'Rejected')">Reject</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      // 5. QUERY TABLE
+      const qQuery = searchFilters.query;
+      const filteredQueries = db.queries.filter((q) =>
+        matchesFilter(qQuery, [q.agentId, q.mobile, q.email, q.agentName])
+      );
+
+      document.getElementById("adminQueriesTable").innerHTML = filteredQueries
+        .map((q) => {
+          const realIdx = db.queries.findIndex((item) => item.id === q.id);
+          return `
+            <tr>
+              <td><strong>${q.agentId}</strong></td>
+              <td>${q.agentName}</td>
+              <td>${q.mobile || ""}<br><small>${q.email || ""}</small></td>
+              <td>${q.subject}</td>
+              <td>${q.message}</td>
+              <td><span class="badge ${badgeClass(q.status)}">${q.status}</span></td>
+              <td>
+                <button class="btn btn-approve" onclick="replyQuery(${realIdx})">Reply & Resolve</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      // Load Network Addresses
+      Object.keys(db.networkAddresses).forEach((net) => {
+        const input = document.getElementById("addr_" + net);
+        if (input) input.value = db.networkAddresses[net];
+      });
+    }
+
+    function updateBankStatus(idx, status) {
+      const db = getDB();
+      db.banks[idx].status = status;
+      setDB(db);
+      showAdminToast(`Bank Account ${status}!`);
+    }
+
+    function approveDeposit(idx) {
+      const db = getDB();
+      const dep = db.deposits[idx];
+      dep.status = "Approved";
+      const inrValue = Math.round(dep.usdt * USDT_INR_RATE);
+      db.walletBalance += inrValue;
+      db.totalCredit += inrValue;
+      setDB(db);
+      showAdminToast(`Deposit Approved! ₹${inrValue.toLocaleString("en-IN")} credited to Wallet.`);
+    }
+
+    function rejectDeposit(idx) {
+      const db = getDB();
+      db.deposits[idx].status = "Rejected";
+      setDB(db);
+      showAdminToast("Deposit Rejected.");
+    }
+
+    function approveWithdraw(idx) {
+      const db = getDB();
+      const w = db.withdrawals[idx];
+      w.status = "Approved";
+      db.walletBalance = Math.max(0, db.walletBalance - w.amountInr);
+      db.totalDebit += w.amountInr;
+      if (db.commissionEarned >= w.amountInr) {
+        db.commissionEarned -= w.amountInr;
+      }
+      setDB(db);
+      showAdminToast("Withdrawal Approved!");
+    }
+
+    function rejectWithdraw(idx) {
+      const db = getDB();
+      db.withdrawals[idx].status = "Rejected";
+      setDB(db);
+      showAdminToast("Withdrawal Rejected.");
+    }
+
+    document.getElementById("networkAddressForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const db = getDB();
+      ["TRC20", "BEP20", "MATIC", "ARBITRUM", "SOLANA", "TON"].forEach((net) => {
+        db.networkAddresses[net] = document.getElementById("addr_" + net).value.trim();
+      });
+      setDB(db);
+      showAdminToast("All USDT Network Addresses Updated!");
+    });
+
+    function replyQuery(idx) {
+      const reply = prompt("Enter reply message for the agent:", "Your issue has been resolved by Smart Pay Admin.");
+      if (reply === null) return;
+      const db = getDB();
+      db.queries[idx].adminReply = reply;
+      db.queries[idx].status = "Resolved";
+      setDB(db);
+      showAdminToast("Reply sent & Query Resolved!");
+    }
+
+    window.addEventListener("storage", renderAdmin);
+    renderAdmin();
+  </script>
+</body>
+</html>
