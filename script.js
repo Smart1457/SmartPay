@@ -1,4 +1,6 @@
 const STORAGE_KEY = "SMARTPAY_APP_DB_V2";
+const FIREBASE_DB_URL = "https://smartpay-44ebc-default-rtdb.firebaseio.com";
+const FIREBASE_NODE_URL = `${FIREBASE_DB_URL}/smartpay_db.json`;
 
 const INDIAN_BANKS = [
   "State Bank of India (SBI)",
@@ -133,24 +135,89 @@ const USDT_INR_RATE = 88.50;
 let selectedDepositPlan = "Saving";
 let selectedDepositUsdt = 90;
 
+function normalizeDB(parsed) {
+  const base = JSON.parse(JSON.stringify(DEFAULT_DB));
+  if (!parsed || typeof parsed !== "object") return base;
+  const merged = {
+    ...base,
+    ...parsed,
+    networkAddresses: {
+      ...base.networkAddresses,
+      ...(parsed.networkAddresses && typeof parsed.networkAddresses === "object" ? parsed.networkAddresses : {})
+    }
+  };
+  if (!Array.isArray(merged.users)) merged.users = [];
+  if (!Array.isArray(merged.banks)) merged.banks = [];
+  if (!Array.isArray(merged.deposits)) merged.deposits = [];
+  if (!Array.isArray(merged.withdrawals)) merged.withdrawals = [];
+  if (!Array.isArray(merged.queries)) merged.queries = [];
+  if (!Array.isArray(merged.commissionLogs)) merged.commissionLogs = [];
+  return merged;
+}
+
 function loadDB() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (!saved) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DB));
     return JSON.parse(JSON.stringify(DEFAULT_DB));
   }
-  const parsed = JSON.parse(saved);
-  if (!Array.isArray(parsed.users)) parsed.users = [];
-  if (!Array.isArray(parsed.banks)) parsed.banks = [];
-  if (!Array.isArray(parsed.deposits)) parsed.deposits = [];
-  if (!Array.isArray(parsed.withdrawals)) parsed.withdrawals = [];
-  if (!Array.isArray(parsed.queries)) parsed.queries = [];
-  if (!Array.isArray(parsed.commissionLogs)) parsed.commissionLogs = [];
-  return parsed;
+  return normalizeDB(JSON.parse(saved));
 }
 
 function saveDB(db) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  const normalized = normalizeDB(db);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+  pushDBToFirebase(normalized);
+}
+
+async function pushDBToFirebase(db) {
+  try {
+    await fetch(FIREBASE_NODE_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    });
+  } catch (err) {
+    console.warn("Firebase save error:", err);
+  }
+}
+
+async function syncFromFirebase() {
+  try {
+    const res = await fetch(`${FIREBASE_NODE_URL}?t=${Date.now()}`, {
+      method: "GET",
+      cache: "no-store"
+    });
+    if (!res.ok) return;
+    const remoteData = await res.json();
+    if (remoteData && typeof remoteData === "object") {
+      const prevLoggedIn = state.isLoggedIn;
+      const prevUser = state.currentUser;
+      state = normalizeDB(remoteData);
+      if (prevLoggedIn && prevUser) {
+        const found = state.users.find((u) => u.agentId === prevUser.agentId);
+        if (found) {
+          state.isLoggedIn = true;
+          state.currentUser = found;
+          state.walletBalance = Number(found.walletBalance || 0);
+          state.totalCredit = Number(found.totalCredit || 0);
+          state.totalDebit = Number(found.totalDebit || 0);
+          state.commissionEarned = Number(found.commissionEarned || 0);
+        }
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateDepositAddress();
+      if (state.isLoggedIn && state.currentUser) {
+        enterAppAfterAuth();
+      } else {
+        refreshUI();
+      }
+    } else if (remoteData === null) {
+      await pushDBToFirebase(state);
+    }
+  } catch (err) {
+    console.warn("Firebase load error:", err);
+  }
 }
 
 let state = loadDB();
@@ -787,3 +854,4 @@ updateDepositAddress();
 if (state.isLoggedIn && state.currentUser) {
   enterAppAfterAuth();
 }
+syncFromFirebase();
