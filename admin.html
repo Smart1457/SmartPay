@@ -357,15 +357,15 @@
       <div class="stats-grid">
         <div class="stat-card">
           <span>Total Agents</span>
-          <h2 id="statUsers">1</h2>
+          <h2 id="statUsers">0</h2>
         </div>
         <div class="stat-card yellow-border">
           <span>Total Approved Deposit</span>
-          <h2 id="statTotalDeposit">₹0.00</h2>
+          <h2 id="statTotalDeposit">0 USDT</h2>
         </div>
         <div class="stat-card">
           <span>Total Added Accounts</span>
-          <h2 id="statTotalAccounts">1</h2>
+          <h2 id="statTotalAccounts">0</h2>
         </div>
       </div>
 
@@ -561,7 +561,32 @@
 
   <script>
     const STORAGE_KEY = "SMARTPAY_APP_DB_V2";
+    const FIREBASE_DB_URL = "https://smartpay-44ebc-default-rtdb.firebaseio.com";
+    const FIREBASE_NODE_URL = `${FIREBASE_DB_URL}/smartpay_db.json`;
     const USDT_INR_RATE = 88.50;
+
+    const DEFAULT_ADMIN_DB = {
+      isLoggedIn: false,
+      currentUser: null,
+      users: [],
+      walletBalance: 0,
+      totalCredit: 0,
+      totalDebit: 0,
+      commissionEarned: 0,
+      networkAddresses: {
+        TRC20: "TX9kLmP7vQ2rN8wJ4cB6yH3zF5sD1aE9pW",
+        BEP20: "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
+        MATIC: "0x9B3a54D092f1e88B72c4A19f3E4C8910aB21D90E",
+        ARBITRUM: "0x4F2e89A1cD73b6109E82a4C55B19d03F7e12A84C",
+        SOLANA: "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+        TON: "UQD4v9K2mP8xR7wL1nC6yH3zF5sD1aE9pW2qT8vB4kM"
+      },
+      banks: [],
+      deposits: [],
+      withdrawals: [],
+      queries: [],
+      commissionLogs: []
+    };
 
     let searchFilters = {
       home: "",
@@ -571,14 +596,77 @@
       query: ""
     };
 
+    function normalizeAdminDB(parsed) {
+      const base = JSON.parse(JSON.stringify(DEFAULT_ADMIN_DB));
+      if (!parsed || typeof parsed !== "object") return base;
+      const merged = {
+        ...base,
+        ...parsed,
+        walletBalance: Number(parsed.walletBalance || 0),
+        totalCredit: Number(parsed.totalCredit || 0),
+        totalDebit: Number(parsed.totalDebit || 0),
+        commissionEarned: Number(parsed.commissionEarned || 0),
+        networkAddresses: {
+          ...base.networkAddresses,
+          ...(parsed.networkAddresses && typeof parsed.networkAddresses === "object" ? parsed.networkAddresses : {})
+        }
+      };
+      if (!Array.isArray(merged.users)) merged.users = [];
+      if (!Array.isArray(merged.banks)) merged.banks = [];
+      if (!Array.isArray(merged.deposits)) merged.deposits = [];
+      if (!Array.isArray(merged.withdrawals)) merged.withdrawals = [];
+      if (!Array.isArray(merged.queries)) merged.queries = [];
+      if (!Array.isArray(merged.commissionLogs)) merged.commissionLogs = [];
+      return merged;
+    }
+
     function getDB() {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      return JSON.parse(raw);
+      if (!raw) {
+        const initial = normalizeAdminDB(DEFAULT_ADMIN_DB);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+        return initial;
+      }
+      return normalizeAdminDB(JSON.parse(raw));
+    }
+
+    async function pushAdminDBToFirebase(db) {
+      try {
+        await fetch(FIREBASE_NODE_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(db)
+        });
+      } catch (err) {
+        console.warn("Firebase save error:", err);
+      }
+    }
+
+    async function syncAdminFromFirebase() {
+      try {
+        const res = await fetch(`${FIREBASE_NODE_URL}?t=${Date.now()}`, {
+          method: "GET",
+          cache: "no-store"
+        });
+        if (!res.ok) return;
+        const remoteData = await res.json();
+        if (remoteData && typeof remoteData === "object") {
+          const normalized = normalizeAdminDB(remoteData);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+          renderAdmin();
+        } else if (remoteData === null) {
+          const current = getDB();
+          await pushAdminDBToFirebase(current);
+        }
+      } catch (err) {
+        console.warn("Firebase load error:", err);
+      }
     }
 
     function setDB(db) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      const normalized = normalizeAdminDB(db);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+      pushAdminDBToFirebase(normalized);
       renderAdmin();
     }
 
@@ -742,7 +830,7 @@
           return `
             <tr>
               <td><strong>${b.agentId}</strong></td>
-              <td><strong>${b.holder}</strong><br><small>${b.bank}</small></td>
+              <td><strong>${b.holder}</strong><br><small>${b.bank} (${b.accountType || "Saving"})</small></td>
               <td>A/C: ${b.number}<br><small>IFSC: ${b.ifsc}</small></td>
               <td>${b.cardNumber} (${b.cardExpiry})<br><small>UPI: ${b.upiId || "N/A"}</small></td>
               <td>₹${Number(b.dailyLimit).toLocaleString("en-IN")} / ₹${Number(b.monthlyLimit).toLocaleString("en-IN")}</td>
@@ -790,6 +878,7 @@
 
     function updateBankStatus(idx, status) {
       const db = getDB();
+      if (!db.banks[idx]) return;
       db.banks[idx].status = status;
       setDB(db);
       showAdminToast(`Bank Account ${status}!`);
@@ -798,16 +887,23 @@
     function approveDeposit(idx) {
       const db = getDB();
       const dep = db.deposits[idx];
+      if (!dep) return;
       dep.status = "Approved";
       const inrValue = Math.round(dep.usdt * USDT_INR_RATE);
       db.walletBalance += inrValue;
       db.totalCredit += inrValue;
+      const uIdx = db.users.findIndex((u) => u.agentId === dep.agentId);
+      if (uIdx !== -1) {
+        db.users[uIdx].walletBalance = Number(db.users[uIdx].walletBalance || 0) + inrValue;
+        db.users[uIdx].totalCredit = Number(db.users[uIdx].totalCredit || 0) + inrValue;
+      }
       setDB(db);
       showAdminToast(`Deposit Approved! ₹${inrValue.toLocaleString("en-IN")} credited to Wallet.`);
     }
 
     function rejectDeposit(idx) {
       const db = getDB();
+      if (!db.deposits[idx]) return;
       db.deposits[idx].status = "Rejected";
       setDB(db);
       showAdminToast("Deposit Rejected.");
@@ -816,11 +912,17 @@
     function approveWithdraw(idx) {
       const db = getDB();
       const w = db.withdrawals[idx];
+      if (!w) return;
       w.status = "Approved";
       db.walletBalance = Math.max(0, db.walletBalance - w.amountInr);
       db.totalDebit += w.amountInr;
       if (db.commissionEarned >= w.amountInr) {
         db.commissionEarned -= w.amountInr;
+      }
+      const uIdx = db.users.findIndex((u) => u.agentId === w.agentId);
+      if (uIdx !== -1) {
+        db.users[uIdx].walletBalance = Math.max(0, Number(db.users[uIdx].walletBalance || 0) - w.amountInr);
+        db.users[uIdx].totalDebit = Number(db.users[uIdx].totalDebit || 0) + w.amountInr;
       }
       setDB(db);
       showAdminToast("Withdrawal Approved!");
@@ -828,6 +930,7 @@
 
     function rejectWithdraw(idx) {
       const db = getDB();
+      if (!db.withdrawals[idx]) return;
       db.withdrawals[idx].status = "Rejected";
       setDB(db);
       showAdminToast("Withdrawal Rejected.");
@@ -847,6 +950,7 @@
       const reply = prompt("Enter reply message for the agent:", "Your issue has been resolved by Smart Pay Admin.");
       if (reply === null) return;
       const db = getDB();
+      if (!db.queries[idx]) return;
       db.queries[idx].adminReply = reply;
       db.queries[idx].status = "Resolved";
       setDB(db);
@@ -855,6 +959,7 @@
 
     window.addEventListener("storage", renderAdmin);
     renderAdmin();
+    syncAdminFromFirebase();
   </script>
 </body>
 </html>
