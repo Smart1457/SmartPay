@@ -1,7 +1,6 @@
-```javascript
 const STORAGE_KEY = "SMARTPAY_APP_DB_V2";
 const SESSION_KEY = "SMARTPAY_DEVICE_SESSION_V2";
-const FIREBASE_DB_URL = "[https://smartpay-44ebc-default-rtdb.firebaseio.com](https://smartpay-44ebc-default-rtdb.firebaseio.com)";
+const FIREBASE_DB_URL = "https://smartpay-44ebc-default-rtdb.firebaseio.com";
 const FIREBASE_NODE_URL = `${FIREBASE_DB_URL}/smartpay_db.json`;
 
 const INDIAN_BANKS = [
@@ -938,3 +937,4 @@ if (state.isLoggedIn && state.currentUser) {
   enterAppAfterAuth();
 }
 syncFromFirebase();
+```[cite: 19]
