@@ -24,27 +24,44 @@
 }
 
 body {
-  background-color: #111814;
+  background-color: var(--light-green);
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: stretch;
   min-height: 100vh;
-  padding: 16px;
+  padding: 0;
+  overflow-x: hidden;
 }
 
 /* Mobile Phone Shape */
 .mobile-shell {
   width: 100%;
-  max-width: 395px;
-  height: 780px;
+  min-height: 100vh;
   background-color: var(--light-green);
-  border-radius: 36px;
-  border: 6px solid var(--black);
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   position: relative;
+}
+
+@media (min-width: 600px) {
+  body {
+    background-color: #111814;
+    align-items: center;
+    padding: 16px;
+  }
+
+  .mobile-shell {
+    max-width: 395px;
+    min-height: auto;
+    height: 780px;
+    border-radius: 36px;
+    border: 6px solid var(--black);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+  }
 }
 
 /* Top App Header */
