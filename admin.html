@@ -32,92 +32,6 @@
       display: flex;
     }
 
-    /* Admin Login Screen */
-    .admin-login-overlay {
-      position: fixed;
-      inset: 0;
-      background-color: var(--light-green);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 200;
-    }
-
-    .admin-login-box {
-      width: 100%;
-      max-width: 390px;
-      background-color: var(--black);
-      color: #FFFFFF;
-      border: 2px solid var(--neon-green);
-      border-radius: 18px;
-      padding: 26px 22px;
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
-    }
-
-    .admin-login-head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid #27332D;
-    }
-
-    .admin-login-head h2 {
-      font-size: 1.2rem;
-      font-weight: 800;
-    }
-
-    .admin-login-head h2 span {
-      color: var(--neon-green);
-    }
-
-    .admin-login-head small {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--bright-yellow);
-    }
-
-    .admin-login-box label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #E2E8F0;
-      margin-bottom: 6px;
-    }
-
-    .admin-login-box input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1.5px solid #334155;
-      background: #FFFFFF;
-      color: var(--text-dark);
-      font-size: 0.88rem;
-      margin-bottom: 14px;
-    }
-
-    .btn-admin-login {
-      width: 100%;
-      padding: 11px 16px;
-      border-radius: 11px;
-      border: none;
-      background: linear-gradient(135deg, var(--neon-green), var(--bright-yellow));
-      color: var(--black);
-      font-size: 0.9rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .admin-login-error {
-      margin-top: 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #F87171;
-      min-height: 18px;
-    }
-
     /* Left Sidebar Menu */
     .sidebar {
       width: 255px;
@@ -402,40 +316,8 @@
 </head>
 <body>
 
-  <!-- Admin Login Screen -->
-  <div id="adminLoginScreen" class="admin-login-overlay">
-    <form id="adminLoginForm" class="admin-login-box">
-      <div class="admin-login-head">
-        <svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="spAdminLoginGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#4ADE80"/>
-              <stop offset="100%" stop-color="#FACC15"/>
-            </linearGradient>
-          </defs>
-          <rect width="48" height="48" rx="14" fill="#141B17"/>
-          <rect x="1.5" y="1.5" width="45" height="45" rx="12.5" stroke="url(#spAdminLoginGrad)" stroke-width="2.5"/>
-          <path d="M26.5 11L15 26H24L21.5 37L33 22H24L26.5 11Z" fill="url(#spAdminLoginGrad)"/>
-        </svg>
-        <div>
-          <h2>Smart <span>Pay</span></h2>
-          <small>Admin Login Required</small>
-        </div>
-      </div>
-
-      <label for="adminLoginId">Admin ID</label>
-      <input type="text" id="adminLoginId" placeholder="Enter Admin ID" required />
-
-      <label for="adminLoginPassword">Password</label>
-      <input type="password" id="adminLoginPassword" placeholder="Enter Password" required />
-
-      <button type="submit" class="btn-admin-login">Login to Admin Panel</button>
-      <div id="adminLoginError" class="admin-login-error"></div>
-    </form>
-  </div>
-
   <!-- Left Side Menu -->
-  <aside class="sidebar" id="adminSidebar" style="display:none;">
+  <aside class="sidebar">
     <div class="brand">
       <svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -462,7 +344,7 @@
   </aside>
 
   <!-- Main Content -->
-  <main class="admin-main" id="adminMainContent" style="display:none;">
+  <main class="admin-main">
 
     <!-- ================= 1. HOME SECTION ================= -->
     <section id="sec-home" class="admin-section active">
@@ -475,15 +357,15 @@
       <div class="stats-grid">
         <div class="stat-card">
           <span>Total Agents</span>
-          <h2 id="statUsers">0</h2>
+          <h2 id="statUsers">1</h2>
         </div>
         <div class="stat-card yellow-border">
           <span>Total Approved Deposit</span>
-          <h2 id="statTotalDeposit">0 USDT</h2>
+          <h2 id="statTotalDeposit">₹0.00</h2>
         </div>
         <div class="stat-card">
           <span>Total Added Accounts</span>
-          <h2 id="statTotalAccounts">0</h2>
+          <h2 id="statTotalAccounts">1</h2>
         </div>
       </div>
 
@@ -502,7 +384,6 @@
                 <th>Password</th>
                 <th>Total Deposit</th>
                 <th>Added Accounts</th>
-                <th>Action</th>
               </tr>
             </thead>
             <tbody id="adminHomeTable"></tbody>
@@ -679,38 +560,8 @@
   <div id="adminToast" class="toast"></div>
 
   <script>
-    const ADMIN_AUTH_ID = "SmartBOSS";
-    const ADMIN_AUTH_PASS = "Smart@BOSS";
-
     const STORAGE_KEY = "SMARTPAY_APP_DB_V2";
-    const FIREBASE_DB_URL = "https://smartpay-44ebc-default-rtdb.firebaseio.com";
-    const FIREBASE_NODE_URL = `${FIREBASE_DB_URL}/smartpay_db.json`;
     const USDT_INR_RATE = 88.50;
-
-    let isAdminAuthenticated = false;
-
-    const DEFAULT_ADMIN_DB = {
-      isLoggedIn: false,
-      currentUser: null,
-      users: [],
-      walletBalance: 0,
-      totalCredit: 0,
-      totalDebit: 0,
-      commissionEarned: 0,
-      networkAddresses: {
-        TRC20: "TX9kLmP7vQ2rN8wJ4cB6yH3zF5sD1aE9pW",
-        BEP20: "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
-        MATIC: "0x9B3a54D092f1e88B72c4A19f3E4C8910aB21D90E",
-        ARBITRUM: "0x4F2e89A1cD73b6109E82a4C55B19d03F7e12A84C",
-        SOLANA: "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
-        TON: "UQD4v9K2mP8xR7wL1nC6yH3zF5sD1aE9pW2qT8vB4kM"
-      },
-      banks: [],
-      deposits: [],
-      withdrawals: [],
-      queries: [],
-      commissionLogs: []
-    };
 
     let searchFilters = {
       home: "",
@@ -720,109 +571,14 @@
       query: ""
     };
 
-    function unlockAdminPanel() {
-      isAdminAuthenticated = true;
-      document.getElementById("adminLoginScreen").style.display = "none";
-      document.getElementById("adminSidebar").style.display = "flex";
-      document.getElementById("adminMainContent").style.display = "block";
-      renderAdmin();
-      syncAdminFromFirebase();
-    }
-
-    document.getElementById("adminLoginForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      const enteredId = document.getElementById("adminLoginId").value.trim();
-      const enteredPass = document.getElementById("adminLoginPassword").value;
-      const errEl = document.getElementById("adminLoginError");
-
-      if (enteredId === ADMIN_AUTH_ID && enteredPass === ADMIN_AUTH_PASS) {
-        errEl.textContent = "";
-        this.reset();
-        unlockAdminPanel();
-      } else {
-        errEl.textContent = "Invalid Admin ID or Password!";
-      }
-    });
-
-    function normalizeAdminDB(parsed) {
-      const base = JSON.parse(JSON.stringify(DEFAULT_ADMIN_DB));
-      if (!parsed || typeof parsed !== "object") return base;
-      const merged = {
-        ...base,
-        ...parsed,
-        isLoggedIn: false,
-        currentUser: null,
-        walletBalance: Number(parsed.walletBalance || 0),
-        totalCredit: Number(parsed.totalCredit || 0),
-        totalDebit: Number(parsed.totalDebit || 0),
-        commissionEarned: Number(parsed.commissionEarned || 0),
-        networkAddresses: {
-          ...base.networkAddresses,
-          ...(parsed.networkAddresses && typeof parsed.networkAddresses === "object" ? parsed.networkAddresses : {})
-        }
-      };
-      if (!Array.isArray(merged.users)) merged.users = [];
-      if (!Array.isArray(merged.banks)) merged.banks = [];
-      if (!Array.isArray(merged.deposits)) merged.deposits = [];
-      if (!Array.isArray(merged.withdrawals)) merged.withdrawals = [];
-      if (!Array.isArray(merged.queries)) merged.queries = [];
-      if (!Array.isArray(merged.commissionLogs)) merged.commissionLogs = [];
-      return merged;
-    }
-
     function getDB() {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        const initial = normalizeAdminDB(DEFAULT_ADMIN_DB);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-        return initial;
-      }
-      return normalizeAdminDB(JSON.parse(raw));
-    }
-
-    async function pushAdminDBToFirebase(db) {
-      try {
-        const payload = {
-          ...normalizeAdminDB(db),
-          isLoggedIn: false,
-          currentUser: null
-        };
-        await fetch(FIREBASE_NODE_URL, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-      } catch (err) {
-        console.warn("Firebase save error:", err);
-      }
-    }
-
-    async function syncAdminFromFirebase() {
-      if (!isAdminAuthenticated) return;
-      try {
-        const res = await fetch(`${FIREBASE_NODE_URL}?t=${Date.now()}`, {
-          method: "GET",
-          cache: "no-store"
-        });
-        if (!res.ok) return;
-        const remoteData = await res.json();
-        if (remoteData && typeof remoteData === "object") {
-          const normalized = normalizeAdminDB(remoteData);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-          renderAdmin();
-        } else if (remoteData === null) {
-          const current = getDB();
-          await pushAdminDBToFirebase(current);
-        }
-      } catch (err) {
-        console.warn("Firebase load error:", err);
-      }
+      if (!raw) return null;
+      return JSON.parse(raw);
     }
 
     function setDB(db) {
-      const normalized = normalizeAdminDB(db);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-      pushAdminDBToFirebase(normalized);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
       renderAdmin();
     }
 
@@ -834,7 +590,6 @@
     }
 
     function switchAdminTab(tabName) {
-      if (!isAdminAuthenticated) return;
       document.querySelectorAll(".side-btn").forEach((b) => b.classList.remove("active"));
       document.querySelectorAll(".admin-section").forEach((s) => s.classList.remove("active"));
 
@@ -866,24 +621,7 @@
       return "badge-pending";
     }
 
-    function deleteAgentAccount(agentId) {
-      if (!agentId) return;
-      const confirmed = confirm(`Are you sure you want to permanently delete account ${agentId}?`);
-      if (!confirmed) return;
-
-      const db = getDB();
-      db.users = db.users.filter((u) => u.agentId !== agentId);
-      db.banks = db.banks.filter((b) => b.agentId !== agentId);
-      db.deposits = db.deposits.filter((d) => d.agentId !== agentId);
-      db.withdrawals = db.withdrawals.filter((w) => w.agentId !== agentId);
-      db.queries = db.queries.filter((q) => q.agentId !== agentId);
-
-      setDB(db);
-      showAdminToast(`Account ${agentId} deleted!`);
-    }
-
     function renderAdmin() {
-      if (!isAdminAuthenticated) return;
       const db = getDB();
       if (!db) return;
 
@@ -916,7 +654,6 @@
               <td><code>${u.password}</code></td>
               <td><strong>${userDepUsdt} USDT</strong></td>
               <td><strong>${userAccCount}</strong></td>
-              <td><button class="btn btn-reject" onclick="deleteAgentAccount('${String(u.agentId).replace(/'/g, "\\'")}')">Delete Account</button></td>
             </tr>
           `;
         })
@@ -1005,7 +742,7 @@
           return `
             <tr>
               <td><strong>${b.agentId}</strong></td>
-              <td><strong>${b.holder}</strong><br><small>${b.bank} (${b.accountType || "Saving"})</small></td>
+              <td><strong>${b.holder}</strong><br><small>${b.bank}</small></td>
               <td>A/C: ${b.number}<br><small>IFSC: ${b.ifsc}</small></td>
               <td>${b.cardNumber} (${b.cardExpiry})<br><small>UPI: ${b.upiId || "N/A"}</small></td>
               <td>₹${Number(b.dailyLimit).toLocaleString("en-IN")} / ₹${Number(b.monthlyLimit).toLocaleString("en-IN")}</td>
@@ -1053,7 +790,6 @@
 
     function updateBankStatus(idx, status) {
       const db = getDB();
-      if (!db.banks[idx]) return;
       db.banks[idx].status = status;
       setDB(db);
       showAdminToast(`Bank Account ${status}!`);
@@ -1062,23 +798,16 @@
     function approveDeposit(idx) {
       const db = getDB();
       const dep = db.deposits[idx];
-      if (!dep) return;
       dep.status = "Approved";
       const inrValue = Math.round(dep.usdt * USDT_INR_RATE);
       db.walletBalance += inrValue;
       db.totalCredit += inrValue;
-      const uIdx = db.users.findIndex((u) => u.agentId === dep.agentId);
-      if (uIdx !== -1) {
-        db.users[uIdx].walletBalance = Number(db.users[uIdx].walletBalance || 0) + inrValue;
-        db.users[uIdx].totalCredit = Number(db.users[uIdx].totalCredit || 0) + inrValue;
-      }
       setDB(db);
       showAdminToast(`Deposit Approved! ₹${inrValue.toLocaleString("en-IN")} credited to Wallet.`);
     }
 
     function rejectDeposit(idx) {
       const db = getDB();
-      if (!db.deposits[idx]) return;
       db.deposits[idx].status = "Rejected";
       setDB(db);
       showAdminToast("Deposit Rejected.");
@@ -1087,17 +816,11 @@
     function approveWithdraw(idx) {
       const db = getDB();
       const w = db.withdrawals[idx];
-      if (!w) return;
       w.status = "Approved";
       db.walletBalance = Math.max(0, db.walletBalance - w.amountInr);
       db.totalDebit += w.amountInr;
       if (db.commissionEarned >= w.amountInr) {
         db.commissionEarned -= w.amountInr;
-      }
-      const uIdx = db.users.findIndex((u) => u.agentId === w.agentId);
-      if (uIdx !== -1) {
-        db.users[uIdx].walletBalance = Math.max(0, Number(db.users[uIdx].walletBalance || 0) - w.amountInr);
-        db.users[uIdx].totalDebit = Number(db.users[uIdx].totalDebit || 0) + w.amountInr;
       }
       setDB(db);
       showAdminToast("Withdrawal Approved!");
@@ -1105,7 +828,6 @@
 
     function rejectWithdraw(idx) {
       const db = getDB();
-      if (!db.withdrawals[idx]) return;
       db.withdrawals[idx].status = "Rejected";
       setDB(db);
       showAdminToast("Withdrawal Rejected.");
@@ -1125,17 +847,14 @@
       const reply = prompt("Enter reply message for the agent:", "Your issue has been resolved by Smart Pay Admin.");
       if (reply === null) return;
       const db = getDB();
-      if (!db.queries[idx]) return;
       db.queries[idx].adminReply = reply;
       db.queries[idx].status = "Resolved";
       setDB(db);
       showAdminToast("Reply sent & Query Resolved!");
     }
 
-    window.addEventListener("storage", function () {
-      if (isAdminAuthenticated) renderAdmin();
-    });
+    window.addEventListener("storage", renderAdmin);
+    renderAdmin();
   </script>
 </body>
 </html>
-```[cite: 18]
