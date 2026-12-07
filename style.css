@@ -23,31 +23,46 @@
   font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
-body {
+html, body {
+  width: 100%;
+  min-height: 100%;
   background-color: var(--light-green);
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+body {
   display: flex;
   justify-content: center;
   align-items: stretch;
   min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--light-green);
   padding: 0;
-  overflow-x: hidden;
 }
 
 /* Mobile Phone Shape */
 .mobile-shell {
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--light-green);
   border-radius: 0;
   border: none;
   box-shadow: none;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: visible;
   position: relative;
 }
 
 @media (min-width: 600px) {
+  html, body {
+    min-height: 100vh;
+  }
+
   body {
     background-color: #111814;
     align-items: center;
@@ -61,6 +76,7 @@ body {
     border-radius: 36px;
     border: 6px solid var(--black);
     box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
   }
 }
 
@@ -1162,7 +1178,7 @@ body {
 
 /* In-App Toast */
 .app-toast {
-  position: absolute;
+  position: fixed;
   bottom: 68px;
   left: 16px;
   right: 16px;
