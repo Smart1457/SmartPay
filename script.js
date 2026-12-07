@@ -1,6 +1,7 @@
+```javascript
 const STORAGE_KEY = "SMARTPAY_APP_DB_V2";
 const SESSION_KEY = "SMARTPAY_DEVICE_SESSION_V2";
-const FIREBASE_DB_URL = "https://smartpay-44ebc-default-rtdb.firebaseio.com";
+const FIREBASE_DB_URL = "[https://smartpay-44ebc-default-rtdb.firebaseio.com](https://smartpay-44ebc-default-rtdb.firebaseio.com)";
 const FIREBASE_NODE_URL = `${FIREBASE_DB_URL}/smartpay_db.json`;
 
 const INDIAN_BANKS = [
@@ -152,17 +153,13 @@ function readDeviceSession() {
 }
 
 function writeDeviceSession(isLoggedIn, agentId) {
-  try {
-    localStorage.setItem(
-      SESSION_KEY,
-      JSON.stringify({
-        isLoggedIn: Boolean(isLoggedIn && agentId),
-        agentId: isLoggedIn && agentId ? agentId : null
-      })
-    );
-  } catch (err) {
-    console.warn("Session save error:", err);
-  }
+  localStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({
+      isLoggedIn: Boolean(isLoggedIn && agentId),
+      agentId: isLoggedIn && agentId ? agentId : null
+    })
+  );
 }
 
 function applyDeviceSessionToState(db) {
@@ -222,30 +219,18 @@ function normalizeDB(parsed) {
 }
 
 function loadDB() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) {
-      const initial = applyDeviceSessionToState(JSON.parse(JSON.stringify(DEFAULT_DB)));
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-      return initial;
-    }
-    return normalizeDB(JSON.parse(saved));
-  } catch (err) {
-    const fallback = applyDeviceSessionToState(JSON.parse(JSON.stringify(DEFAULT_DB)));
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
-    } catch (e) {}
-    return fallback;
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (!saved) {
+    const initial = applyDeviceSessionToState(JSON.parse(JSON.stringify(DEFAULT_DB)));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+    return initial;
   }
+  return normalizeDB(JSON.parse(saved));
 }
 
 function saveDB(db) {
   const normalized = normalizeDB(db);
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-  } catch (err) {
-    console.warn("Storage save error:", err);
-  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
   pushDBToFirebase(normalized);
 }
 
@@ -277,9 +262,7 @@ async function syncFromFirebase() {
     if (remoteData && typeof remoteData === "object") {
       const wasLoggedIn = state.isLoggedIn;
       state = normalizeDB(remoteData);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {}
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       updateDepositAddress();
       if (state.isLoggedIn && state.currentUser) {
         if (!wasLoggedIn) {
@@ -955,39 +938,3 @@ if (state.isLoggedIn && state.currentUser) {
   enterAppAfterAuth();
 }
 syncFromFirebase();
-```[cite: 25]
-
-### 2. `admin_5.html` (Fixed `getDB()` & `setDB()` safe `localStorage`)
-
-`admin_5.html` mein `getDB()` aur `setDB()` ke andar `try/catch` add kiya gaya hai, baaki poora code waisa hi hai[cite: 20].
-
-```javascript
-    function getDB() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          const initial = normalizeAdminDB(DEFAULT_ADMIN_DB);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-          return initial;
-        }
-        return normalizeAdminDB(JSON.parse(raw));
-      } catch (err) {
-        const fallback = normalizeAdminDB(DEFAULT_ADMIN_DB);
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
-        } catch (e) {}
-        return fallback;
-      }
-    }
-
-    function setDB(db) {
-      const normalized = normalizeAdminDB(db);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-      } catch (err) {
-        console.warn("Storage save error:", err);
-      }
-      pushAdminDBToFirebase(normalized);
-      renderAdmin();
-    }
-```[cite: 20]
