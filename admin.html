@@ -502,6 +502,7 @@
                 <th>Password</th>
                 <th>Total Deposit</th>
                 <th>Added Accounts</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody id="adminHomeTable"></tbody>
@@ -858,6 +859,32 @@
       return "badge-pending";
     }
 
+    function deleteAgentAccount(agentId) {
+      if (!agentId) return;
+      const confirmed = confirm(`Are you sure you want to permanently delete account ${agentId}?`);
+      if (!confirmed) return;
+
+      const db = getDB();
+      db.users = db.users.filter((u) => u.agentId !== agentId);
+      db.banks = db.banks.filter((b) => b.agentId !== agentId);
+      db.deposits = db.deposits.filter((d) => d.agentId !== agentId);
+      db.withdrawals = db.withdrawals.filter((w) => w.agentId !== agentId);
+      db.queries = db.queries.filter((q) => q.agentId !== agentId);
+
+      if (db.currentUser && db.currentUser.agentId === agentId) {
+        db.currentUser = null;
+        db.isLoggedIn = false;
+        db.walletBalance = 0;
+        db.totalCredit = 0;
+        db.totalDebit = 0;
+        db.commissionEarned = 0;
+        db.commissionLogs = [];
+      }
+
+      setDB(db);
+      showAdminToast(`Account ${agentId} deleted!`);
+    }
+
     function renderAdmin() {
       if (!isAdminAuthenticated) return;
       const db = getDB();
@@ -892,6 +919,7 @@
               <td><code>${u.password}</code></td>
               <td><strong>${userDepUsdt} USDT</strong></td>
               <td><strong>${userAccCount}</strong></td>
+              <td><button class="btn btn-reject" onclick="deleteAgentAccount('${String(u.agentId).replace(/'/g, "\\'")}')">Delete Account</button></td>
             </tr>
           `;
         })
