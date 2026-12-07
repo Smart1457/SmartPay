@@ -1,4 +1,5 @@
 const STORAGE_KEY = "SMARTPAY_APP_DB_V2";
+const SESSION_KEY = "SMARTPAY_DEVICE_SESSION_V2";
 const FIREBASE_DB_URL = "https://smartpay-44ebc-default-rtdb.firebaseio.com";
 const FIREBASE_NODE_URL = `${FIREBASE_DB_URL}/smartpay_db.json`;
 
@@ -135,9 +136,70 @@ const USDT_INR_RATE = 88.50;
 let selectedDepositPlan = "Saving";
 let selectedDepositUsdt = 90;
 
+function readDeviceSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return { isLoggedIn: false, agentId: null };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return { isLoggedIn: false, agentId: null };
+    return {
+      isLoggedIn: Boolean(parsed.isLoggedIn && parsed.agentId),
+      agentId: parsed.agentId || null
+    };
+  } catch (err) {
+    return { isLoggedIn: false, agentId: null };
+  }
+}
+
+function writeDeviceSession(isLoggedIn, agentId) {
+  localStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({
+      isLoggedIn: Boolean(isLoggedIn && agentId),
+      agentId: isLoggedIn && agentId ? agentId : null
+    })
+  );
+}
+
+function applyDeviceSessionToState(db) {
+  const session = readDeviceSession();
+  if (!session.isLoggedIn || !session.agentId) {
+    db.isLoggedIn = false;
+    db.currentUser = null;
+    db.walletBalance = 0;
+    db.totalCredit = 0;
+    db.totalDebit = 0;
+    db.commissionEarned = 0;
+    db.commissionLogs = [];
+    return db;
+  }
+
+  const found = db.users.find((u) => u.agentId === session.agentId);
+  if (!found) {
+    writeDeviceSession(false, null);
+    db.isLoggedIn = false;
+    db.currentUser = null;
+    db.walletBalance = 0;
+    db.totalCredit = 0;
+    db.totalDebit = 0;
+    db.commissionEarned = 0;
+    db.commissionLogs = [];
+    return db;
+  }
+
+  db.isLoggedIn = true;
+  db.currentUser = found;
+  db.walletBalance = Number(found.walletBalance || 0);
+  db.totalCredit = Number(found.totalCredit || 0);
+  db.totalDebit = Number(found.totalDebit || 0);
+  db.commissionEarned = Number(found.commissionEarned || 0);
+  db.commissionLogs = Array.isArray(found.commissionLogs) ? found.commissionLogs : [];
+  return db;
+}
+
 function normalizeDB(parsed) {
   const base = JSON.parse(JSON.stringify(DEFAULT_DB));
-  if (!parsed || typeof parsed !== "object") return base;
+  if (!parsed || typeof parsed !== "object") return applyDeviceSessionToState(base);
   const merged = {
     ...base,
     ...parsed,
@@ -152,14 +214,15 @@ function normalizeDB(parsed) {
   if (!Array.isArray(merged.withdrawals)) merged.withdrawals = [];
   if (!Array.isArray(merged.queries)) merged.queries = [];
   if (!Array.isArray(merged.commissionLogs)) merged.commissionLogs = [];
-  return merged;
+  return applyDeviceSessionToState(merged);
 }
 
 function loadDB() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (!saved) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DB));
-    return JSON.parse(JSON.stringify(DEFAULT_DB));
+    const initial = applyDeviceSessionToState(JSON.parse(JSON.stringify(DEFAULT_DB)));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+    return initial;
   }
   return normalizeDB(JSON.parse(saved));
 }
@@ -172,10 +235,15 @@ function saveDB(db) {
 
 async function pushDBToFirebase(db) {
   try {
+    const sharedPayload = {
+      ...normalizeDB(db),
+      isLoggedIn: false,
+      currentUser: null
+    };
     await fetch(FIREBASE_NODE_URL, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(db)
+      body: JSON.stringify(sharedPayload)
     });
   } catch (err) {
     console.warn("Firebase save error:", err);
@@ -191,25 +259,23 @@ async function syncFromFirebase() {
     if (!res.ok) return;
     const remoteData = await res.json();
     if (remoteData && typeof remoteData === "object") {
-      const prevLoggedIn = state.isLoggedIn;
-      const prevUser = state.currentUser;
+      const wasLoggedIn = state.isLoggedIn;
       state = normalizeDB(remoteData);
-      if (prevLoggedIn && prevUser) {
-        const found = state.users.find((u) => u.agentId === prevUser.agentId);
-        if (found) {
-          state.isLoggedIn = true;
-          state.currentUser = found;
-          state.walletBalance = Number(found.walletBalance || 0);
-          state.totalCredit = Number(found.totalCredit || 0);
-          state.totalDebit = Number(found.totalDebit || 0);
-          state.commissionEarned = Number(found.commissionEarned || 0);
-        }
-      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       updateDepositAddress();
       if (state.isLoggedIn && state.currentUser) {
-        enterAppAfterAuth();
+        if (!wasLoggedIn) {
+          enterAppAfterAuth();
+        } else {
+          refreshUI();
+        }
       } else {
+        if (wasLoggedIn) {
+          document.getElementById("headerAgentBadge").style.display = "none";
+          document.getElementById("bottomNavBar").style.display = "none";
+          document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+          document.getElementById("authScreen").classList.add("active");
+        }
         refreshUI();
       }
     } else if (remoteData === null) {
@@ -223,10 +289,22 @@ async function syncFromFirebase() {
 let state = loadDB();
 
 window.addEventListener("storage", function (e) {
-  if (e.key === STORAGE_KEY) {
+  if (e.key === STORAGE_KEY || e.key === SESSION_KEY) {
+    const wasLoggedIn = state.isLoggedIn;
     state = loadDB();
     updateDepositAddress();
-    refreshUI();
+    if (state.isLoggedIn && state.currentUser) {
+      if (!wasLoggedIn) enterAppAfterAuth();
+      else refreshUI();
+    } else {
+      if (wasLoggedIn) {
+        document.getElementById("headerAgentBadge").style.display = "none";
+        document.getElementById("bottomNavBar").style.display = "none";
+        document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+        document.getElementById("authScreen").classList.add("active");
+      }
+      refreshUI();
+    }
   }
 });
 
@@ -275,6 +353,7 @@ document.getElementById("registerForm").addEventListener("submit", function (e) 
     password
   });
 
+  writeDeviceSession(true, newAgentId);
   state.users.push(newUser);
   state.currentUser = newUser;
   state.walletBalance = 0;
@@ -310,6 +389,7 @@ document.getElementById("loginForm").addEventListener("submit", function (e) {
     return;
   }
 
+  writeDeviceSession(true, found.agentId);
   state.currentUser = found;
   state.walletBalance = Number(found.walletBalance || 0);
   state.totalCredit = Number(found.totalCredit || 0);
@@ -358,7 +438,9 @@ function enterAppAfterAuth() {
 
 function logoutAgent() {
   syncCurrentUserToUsersList();
+  writeDeviceSession(false, null);
   state.isLoggedIn = false;
+  state.currentUser = null;
   saveDB(state);
   document.getElementById("headerAgentBadge").style.display = "none";
   document.getElementById("bottomNavBar").style.display = "none";
@@ -855,3 +937,4 @@ if (state.isLoggedIn && state.currentUser) {
   enterAppAfterAuth();
 }
 syncFromFirebase();
+```[cite: 19]
