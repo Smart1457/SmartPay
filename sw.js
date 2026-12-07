@@ -1,11 +1,13 @@
 const CACHE_NAME = "smartpay-pwa-v1";
 const CORE_ASSETS = [
-  "/SmartPay/",
-  "/SmartPay/index.html",
-  "/SmartPay/style.css",
-  "/SmartPay/script.js",
-  "/SmartPay/admin.html",
-  "/SmartPay/manifest.json"
+  "./",
+  "index.html",
+  "style.css",
+  "script.js",
+  "admin.html",
+  "manifest.json",
+  "icon-192.png",
+  "icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
