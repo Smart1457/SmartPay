@@ -750,6 +750,8 @@
       const merged = {
         ...base,
         ...parsed,
+        isLoggedIn: false,
+        currentUser: null,
         walletBalance: Number(parsed.walletBalance || 0),
         totalCredit: Number(parsed.totalCredit || 0),
         totalDebit: Number(parsed.totalDebit || 0),
@@ -780,10 +782,15 @@
 
     async function pushAdminDBToFirebase(db) {
       try {
+        const payload = {
+          ...normalizeAdminDB(db),
+          isLoggedIn: false,
+          currentUser: null
+        };
         await fetch(FIREBASE_NODE_URL, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(db)
+          body: JSON.stringify(payload)
         });
       } catch (err) {
         console.warn("Firebase save error:", err);
@@ -870,16 +877,6 @@
       db.deposits = db.deposits.filter((d) => d.agentId !== agentId);
       db.withdrawals = db.withdrawals.filter((w) => w.agentId !== agentId);
       db.queries = db.queries.filter((q) => q.agentId !== agentId);
-
-      if (db.currentUser && db.currentUser.agentId === agentId) {
-        db.currentUser = null;
-        db.isLoggedIn = false;
-        db.walletBalance = 0;
-        db.totalCredit = 0;
-        db.totalDebit = 0;
-        db.commissionEarned = 0;
-        db.commissionLogs = [];
-      }
 
       setDB(db);
       showAdminToast(`Account ${agentId} deleted!`);
@@ -1141,3 +1138,4 @@
   </script>
 </body>
 </html>
+```[cite: 18]
